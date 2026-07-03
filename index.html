@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14091f" />
+  <meta name="description" content="Grab the Mic — the pass-the-phone party game. One phone, your friends, zero setup." />
+  <title>Grab the Mic 🎤</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── Home ─────────────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-home" data-active="true">
+      <div class="home-hero">
+        <div class="home-mic" aria-hidden="true">🎤</div>
+        <h1 class="home-title">Grab<br />the Mic</h1>
+        <p class="home-tagline">The pass-the-phone party game</p>
+      </div>
+      <div class="home-actions">
+        <button class="btn btn-primary btn-big" id="btn-new-game">New game</button>
+        <button class="btn btn-secondary btn-big" id="btn-resume" hidden>Resume game</button>
+        <button class="btn btn-ghost" id="btn-how-to">How to play</button>
+      </div>
+      <button class="icon-btn sound-toggle" id="btn-sound" aria-label="Toggle sound">🔊</button>
+    </section>
+
+    <!-- ── How to play ──────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-howto">
+      <header class="screen-header">
+        <button class="icon-btn" id="btn-howto-back" aria-label="Back">←</button>
+        <h2>How to play</h2>
+      </header>
+      <div class="howto">
+        <div class="howto-step"><span class="howto-emoji">🛋️</span><p>Sit together. One phone is the mic — whoever holds it is on stage.</p></div>
+        <div class="howto-step"><span class="howto-emoji">📣</span><p>The mic holder reads the prompt out loud.</p></div>
+        <div class="howto-step"><span class="howto-emoji">🫵</span><p><strong>Pass prompts:</strong> the group agrees who fits best. Tap their name — they grab the mic and score.</p></div>
+        <div class="howto-step"><span class="howto-emoji">🎭</span><p><strong>Challenges:</strong> the holder performs. The group judges — nail it to score, chicken out for zero.</p></div>
+        <div class="howto-step"><span class="howto-emoji">🏆</span><p>When the rounds are done, the highest score is crowned <strong>Mic&nbsp;Master</strong>.</p></div>
+      </div>
+      <button class="btn btn-primary btn-big" id="btn-howto-start">Got it — let’s play</button>
+    </section>
+
+    <!-- ── Setup ────────────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-setup">
+      <header class="screen-header">
+        <button class="icon-btn" id="btn-setup-back" aria-label="Back">←</button>
+        <h2>Who’s playing?</h2>
+      </header>
+
+      <div class="setup-section">
+        <ul id="player-list" class="player-list" aria-label="Players"></ul>
+        <form id="add-player-form" class="add-player" autocomplete="off">
+          <input type="text" id="player-name-input" placeholder="Add a player…" maxlength="20" aria-label="Player name" enterkeyhint="done" />
+          <button type="submit" class="btn btn-secondary" id="btn-add-player">Add</button>
+        </form>
+      </div>
+
+      <div class="setup-section">
+        <h3>Categories</h3>
+        <div id="category-grid" class="category-grid" role="group" aria-label="Categories"></div>
+      </div>
+
+      <div class="setup-section">
+        <h3>Rounds <span class="hint">(everyone holds the mic once per round)</span></h3>
+        <div class="rounds-picker" role="group" aria-label="Rounds">
+          <button class="chip" data-rounds="1">Quick · 1</button>
+          <button class="chip" data-rounds="2" data-selected="true">Classic · 2</button>
+          <button class="chip" data-rounds="3">Party · 3</button>
+          <button class="chip" data-rounds="5">Marathon · 5</button>
+        </div>
+      </div>
+
+      <p id="setup-error" class="setup-error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-big" id="btn-start-game">Start the show 🎬</button>
+    </section>
+
+    <!-- ── Game ─────────────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-game">
+      <header class="game-topbar">
+        <button class="icon-btn" id="btn-quit" aria-label="Quit game">✕</button>
+        <div class="game-progress" id="game-progress">Round 1 · Turn 1/8</div>
+        <button class="icon-btn" id="btn-scores" aria-label="Show scoreboard">🏆</button>
+      </header>
+
+      <div class="holder-banner" id="holder-banner">
+        <span class="holder-emoji" id="holder-emoji">🎤</span>
+        <span><strong id="holder-name">Alex</strong> has the mic</span>
+      </div>
+
+      <div class="prompt-card" id="prompt-card">
+        <div class="prompt-category" id="prompt-category">👀 Most Likely To</div>
+        <p class="prompt-text" id="prompt-text" aria-live="polite"></p>
+        <div class="prompt-points" id="prompt-points"></div>
+      </div>
+
+      <!-- pass prompt controls -->
+      <div id="pass-controls" hidden>
+        <p class="controls-label">Who gets the mic?</p>
+        <div class="player-grid" id="award-grid"></div>
+      </div>
+
+      <!-- challenge prompt controls -->
+      <div id="challenge-controls" hidden>
+        <div class="timer" id="timer" hidden>
+          <svg class="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="timer-ring-bg" cx="50" cy="50" r="44"></circle>
+            <circle class="timer-ring-fg" id="timer-ring-fg" cx="50" cy="50" r="44"></circle>
+          </svg>
+          <div class="timer-value" id="timer-value">30</div>
+        </div>
+        <button class="btn btn-secondary btn-big" id="btn-start-timer" hidden>Start the timer ⏱️</button>
+        <div class="judge-row" id="judge-row">
+          <button class="btn btn-success btn-big" id="btn-nailed">Nailed it! 🎉</button>
+          <button class="btn btn-danger btn-big" id="btn-flopped">Chickened out 🐔</button>
+        </div>
+      </div>
+
+      <div class="game-footer">
+        <button class="btn btn-ghost" id="btn-undo" disabled>↩︎ Undo</button>
+        <button class="btn btn-ghost" id="btn-skip">Skip prompt ↻</button>
+      </div>
+
+      <div class="award-toast" id="award-toast" hidden></div>
+    </section>
+
+    <!-- ── Game over ────────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-gameover">
+      <div class="gameover-hero">
+        <div class="gameover-crown" aria-hidden="true">👑</div>
+        <h2 class="gameover-title" id="winner-title">Mic Master</h2>
+        <p class="gameover-sub" id="winner-names"></p>
+      </div>
+      <ol class="final-standings" id="final-standings"></ol>
+      <div class="home-actions">
+        <button class="btn btn-primary btn-big" id="btn-rematch">Rematch 🔁</button>
+        <button class="btn btn-secondary" id="btn-new-crew">New game</button>
+      </div>
+    </section>
+
+    <!-- ── Scoreboard modal ─────────────────────────────────────────────── -->
+    <dialog id="scoreboard" class="modal">
+      <h2>Scoreboard</h2>
+      <ol class="standings" id="standings-list"></ol>
+      <button class="btn btn-secondary btn-big" id="btn-close-scores">Back to the game</button>
+    </dialog>
+
+    <!-- ── Quit confirm modal ───────────────────────────────────────────── -->
+    <dialog id="quit-confirm" class="modal">
+      <h2>Leave the stage?</h2>
+      <p class="modal-text">Your game is saved — you can resume it from the home screen.</p>
+      <div class="modal-actions">
+        <button class="btn btn-danger btn-big" id="btn-quit-yes">Quit to menu</button>
+        <button class="btn btn-secondary btn-big" id="btn-quit-no">Keep playing</button>
+      </div>
+    </dialog>
+
+    <canvas id="confetti" aria-hidden="true"></canvas>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
